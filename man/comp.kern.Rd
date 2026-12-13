@@ -9,7 +9,7 @@ Multivariate kernel density estimation for compositional data.
 }
 
 \usage{
-comp.kern(x, type= "alr", h = NULL, thumb = "silverman")
+comp.kern(x, type= "alr", h = "silverman")
 }
 
 \arguments{
@@ -23,12 +23,7 @@ isometric log-ratio ("ilr") or the pivot coordinate ("pivot") transformation.
 \item{h}{
 The bandwidh value. It can be a single value, which is turned into a vector and
 then into a diagonal matrix, or a vector which is turned into a diagonal matrix.
-If it is NULL, then you need to specify the "thumb" argument below.
-}
-\item{thumb}{
-Do you want to use a rule of thumb for the bandwidth parameter? If no, leave
-the "h" NULL and put "estim" for maximum likelihood cross-validation, "scott"
-or "silverman" for Scott's and Silverman's rules of thumb respectively.
+Otherwise use "scott" or "silverman" for Scott's and Silverman's rules of thumb respectively.
 }
 }
 
