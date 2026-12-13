@@ -12,28 +12,19 @@
 #### B.W. Silverman (1986)
 #### Density estimation for statistics and data analysis, pages 76-78.
 ################################
-mkde.tune <- function( x, low = 0.1, up = 3, s = cov(x) ) {
-  ## x contains the multivariate data
-  ## low and up are the limits within which the
-  ## search is conducted
-  n <- dim(x)[1]
-  d <- dim(x)[2]  ## sample and dimensionality of x
-  s <- s ## can put a robust covariance matrix here if you want
-  eig <- eigen(s)
-  lam <- eig$values  ## eigenvalues of the covariance matrix
-  vec <- eig$vectors  ## eigenvectors of the covariance matrix
-  B <- vec %*% ( t(vec) / sqrt(lam) )
-  z <- x %*% B
-  a2a <- Rfast::Dist( z, method = "euclidean", square = TRUE )
-  a2a <- exp(-0.5 * a2a)
-  ds <- 1 / prod(lam)^0.5
+mkde.tune <- function(x, low = 0.1, up = 3) {
+  n <- dim(x)[1]  ;  p <- dim(x)[2]
+  s <- Rfast::colVars(x, std = TRUE)
+  m <- Rfast::colmeans(x)
+  z <- t( ( t(x) - m ) / s )        ## standardized data, only once
+  d <- Rfast::Dist(z, square = TRUE) / 2   ## computed only once
+  con <- log(n - 1) + sum( log(s) ) + 0.5 * p * log(2 * pi)
 
-  tune <- function(h, n1) {
-    a <- a2a^( 1 / h^2 )
-    - d * log(h) + sum( log( rowSums( a ) - 1 ) ) / n1
+  tune <- function(h) {
+    f <- Rfast::colsums( exp( -d / h^2 ) ) - 1   ## leave-one-out kernel sums
+    mean( log(f) ) - p * log(h) - con
   }
 
-  low <- low     ;    up <- up
-  bar <- optimize(tune, c(low, up), n1 = n - 1, maximum = TRUE)
-  list( hopt = bar$maximum, maximum = bar$objective + log(ds) - d/2 * log(2 * pi) - log(n - 1) )
+  bar <- optimize(tune, c(low, up), maximum = TRUE)
+  list( hopt = bar$maximum, maximum = bar$objective )
 }

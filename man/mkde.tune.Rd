@@ -9,7 +9,7 @@ Tuning of the bandwidth h of the kernel using the maximum likelihood cross-valid
 }
 
 \usage{
-mkde.tune( x, low = 0.1, up = 3, s = cov(x) )
+mkde.tune(x, low = 0.1, up = 3)
 }
 
 \arguments{
@@ -21,9 +21,6 @@ The minimum value to search for the optimal bandwidth value.
 }
 \item{up}{
 The maximum value to search for the optimal bandwidth value.
-}
-\item{s}{
-A covariance matrix. By default it is equal to the covariance matrix of the data, but can change to a robust covariance matrix, MCD for example.
 }
 }
 
