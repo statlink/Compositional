@@ -19,9 +19,9 @@ A matrix with Euclidean (continuous) data.
 \item{h}{
 The bandwidh value. It can be a single value, which is turned into a vector and
 then into a diagonal matrix, or a vector which is turned into a diagonal matrix.
-Do you want to use a rule of thumb for the bandwidth parameter? If no, set h
-equal to NULL and put "estim" for maximum likelihood cross-validation, "scott"
-or "silverman" for Scott's and Silverman's rules of thumb respectively.
+Do you want to use a rule of thumb for the bandwidth parameter? Put "scott"
+or "silverman" for Scott's and Silverman's rules of thumb respectively. Otherwise
+use the \code{\link{mkde.tune}} for maximum likelihood cross-validation.
 }
 }
 

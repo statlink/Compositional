@@ -13,8 +13,8 @@ A Collection of Functions for Compositional Data Analysis.
 \tabular{ll}{
 Package: \tab Compositional\cr
 Type: \tab Package\cr
-Version: \tab 8.6 \cr
-Date: \tab 2026-11-25\cr
+Version: \tab 8.7 \cr
+Date: \tab 2026-12-13\cr
 License: \tab GPL-2\cr
 }
 }
