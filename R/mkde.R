@@ -11,37 +11,21 @@
 #### B.W. Silverman (1986)
 #### Density estimation for statistics and data analysis, pages 76-78.
 ################################
-mkde <- function(x, h = NULL, thumb = "silverman", ncores = 1) {
-  ## h is the h you want, which is either a vector or a single number
-  ## thumb can be either "none" so the specified h is used, or
-  ## "scott", or "silverman"
-  n <- dim(x)[1]
-  d <- dim(x)[2]  ## sample and dimensionality of x
-
-  if ( is.null(h) ) {
-    if ( thumb == "silverman" ) {
-      s <- Rfast::colVars(x, std = TRUE)
-      h <- ( 4/(d + 2) )^( 1/(d + 4) ) * s * n^( -1/(d + 4) )
-    } else  if ( thumb == "scott" ) {
-      s <- Rfast::colVars(x, std = TRUE)
-      h <- s * n^( -1/(d + 4) )
-    } else if ( thumb == "estim" ) {
-      h <- Compositional::mkde.tune(x)$hopt
-    }
+mkde <- function(x, h = "silverman") {
+  n <- dim(x)[1]  ;  p <- dim(x)[2]
+  s <- Rfast::colVars(x, std = TRUE)
+  m <- Rfast::colmeans(x)
+  z <- t( ( t(x) - m ) / s )        ## standardized data
+  if ( is.character(h) ) {
+    if ( h == "silverman" ) {
+      iqr <- Rfast2::colQuantile(z, probs = c(0.25, 0.75))
+      iqr <- iqr[2, ] - iqr[1, ]
+      a <- mean( pmin(1, iqr / 1.34) )   ## robust spread, sd = 1 after standardizing
+      h <- a * ( 4/(p + 2) )^( 1/(p + 4) ) * n^( -1/(p + 4) )
+    } else if ( h == "scott" ) {
+      h <- n^( -1/(p + 4) )
+    } else stop("h must be a number, 'silverman' or 'scott'")
   }
-  # if ( length(h) == 1 ) {
-  #   h <- diag( 1 / h, d )
-  # } else h <- diag( 1 / h)
-  # con <- prod( diag( h ) )
-  # y <- x %*%  h
-  # a1 <- Rfast::Dist(y, method = "euclidean", square = TRUE)
-  # (0.5 / pi)^(d/2) * con * ( Rfast::rowsums( exp( - 0.5 * a1 ) ) - 1 ) / (n - 1)
-  if ( length(h) == 1 )  h <- rep(h, d)
-  parallel <- FALSE
-  cores <- 0
-  if ( ncores > 1 )  {
-    parallel <- TRUE
-    cores <- ncores
-  }
-  Rfast2::kernel(x, h = h, parallel = parallel, cores = cores)
+  d <- Rfast::Dist(z, square = TRUE) / (2 * h^2)
+  ( Rfast::colsums( exp(-d) ) - 1 ) / ( (n - 1) * h^p * prod(s) * (2 * pi)^(0.5 * p) )
 }

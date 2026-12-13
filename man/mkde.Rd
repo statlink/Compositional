@@ -9,7 +9,7 @@ Multivariate kernel density estimation.
 }
 
 \usage{
-mkde(x, h = NULL, thumb = "silverman", ncores = 1)
+mkde(x, h = "silverman")
 }
 
 \arguments{
@@ -19,15 +19,9 @@ A matrix with Euclidean (continuous) data.
 \item{h}{
 The bandwidh value. It can be a single value, which is turned into a vector and
 then into a diagonal matrix, or a vector which is turned into a diagonal matrix.
-If you put this NULL then you need to specify the "thumb" argument below.
-}
-\item{thumb}{
 Do you want to use a rule of thumb for the bandwidth parameter? If no, set h
 equal to NULL and put "estim" for maximum likelihood cross-validation, "scott"
 or "silverman" for Scott's and Silverman's rules of thumb respectively.
-}
-\item{ncores}{
-In you want parallel computations specify the number of cores.
 }
 }
 
@@ -67,6 +61,3 @@ R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr} and 
 mkde( as.matrix(iris[, 1:4]), thumb = "scott" )
 mkde( as.matrix(iris[, 1:4]), thumb = "silverman" )
 }
-
-\keyword{ kernel density estimate }
-\keyword{ multivariate kernel }
