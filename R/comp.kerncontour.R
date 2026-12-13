@@ -15,17 +15,25 @@ comp.kerncontour <- function(x, type = "alr", n = 50, cont.line = FALSE) {
   sqrt3 <- sqrt(3)
   ha <- t( Compositional::helm(3) )
 
+  if ( !type %in% c("alr", "ilr") )  stop("type must be either 'alr' or 'ilr'")
   if ( type == "alr" )  z <- Compositional::alr(x)  ## alr transformation
   if ( type == "ilr" ) {  ## isometric log-ratio transformation
     zx <- log(x)
     z <- zx - Rfast::rowmeans( zx )
     z <- z %*% ha
   }
+  if ( anyDuplicated(z) > 0 )
+    warning("x contains duplicated rows; the cross-validated h may collapse towards its lower limit")
 
-  hopt <- Compositional::mkde.tune(z)$hopt  ## h on the standardized scale
   m <- Rfast::colmeans(z)
   s <- Rfast::colVars(z, std = TRUE)
-  tzs <- ( t(z) - m ) / s    ## standardized data (2 x nu), standardized only once
+  zs <- t( ( t(z) - m ) / s )    ## standardized data, standardized only once
+  ## maximum likelihood leave-one-out cross-validation for h (standardized scale)
+  d <- Rfast::Dist(zs, square = TRUE) / 2
+  tune <- function(h)  mean( log( Rfast::colsums( exp(-d / h^2) ) - 1 ) ) - 2 * log(h)
+  hopt <- optimize(tune, c(0.1, 3), maximum = TRUE)$maximum
+  rm(d)
+  tzs <- t(zs)    ## standardized data (2 x nu), used in the grid loop below
   con <- 1 / ( nu * 2 * pi * hopt^2 * prod(s) )   ## normalizing constant, p = 2
   x1 <- seq(0.001, 0.999, length = n)
   x2 <- seq(0.001, sqrt3/2 - 0.001, length = n)
