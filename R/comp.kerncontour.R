@@ -22,15 +22,16 @@ comp.kerncontour <- function(x, type = "alr", n = 50, cont.line = FALSE) {
     z <- zx - Rfast::rowmeans( zx )
     z <- z %*% ha
   }
-  if ( anyDuplicated(z) > 0 )
-    warning("x contains duplicated rows; the cross-validated h may collapse towards its lower limit")
 
   m <- Rfast::colmeans(z)
   s <- Rfast::colVars(z, std = TRUE)
   zs <- t( ( t(z) - m ) / s )    ## standardized data, standardized only once
   ## maximum likelihood leave-one-out cross-validation for h (standardized scale)
   d <- Rfast::Dist(zs, square = TRUE) / 2
-  tune <- function(h)  mean( log( Rfast::colsums( exp(-d / h^2) ) - 1 ) ) - 2 * log(h)
+  ## each point leaves out itself and all its exact duplicates, so that
+  ## repeated compositions do not drive h towards the lower limit
+  ndup <- Rfast::colsums( d == 0 )
+  tune <- function(h)  mean( log( Rfast::colsums( exp(-d / h^2) ) - ndup ) ) - 2 * log(h)
   hopt <- optimize(tune, c(0.1, 3), maximum = TRUE)$maximum
   rm(d)
   tzs <- t(zs)    ## standardized data (2 x nu), used in the grid loop below
@@ -39,13 +40,16 @@ comp.kerncontour <- function(x, type = "alr", n = 50, cont.line = FALSE) {
   x2 <- seq(0.001, sqrt3/2 - 0.001, length = n)
   mat <- matrix(nrow = n, ncol = n)
 
-  ## grid points that lie inside the triangle
+  ## all grid points; those outside the triangle are moved just inside it,
+  ## so the colours reach the edges, and the outside is masked when plotting
   a1 <- rep(x1, times = n)  ;  a2 <- rep(x2, each = n)
-  ina <- which( a2 < sqrt3 * a1  &  a2 < sqrt3 * (1 - a1) )
-  w3 <- 2 * a2[ina] / sqrt3
-  w2 <- a1[ina] - a2[ina] / sqrt3
+  ina <- seq_len(n * n)
+  w3 <- 2 * a2 / sqrt3
+  w2 <- a1 - a2 / sqrt3
   w1 <- 1 - w2 - w3
   w <- cbind(w1, w2, w3)
+  w[w < 1e-4] <- 1e-4
+  w <- w / Rfast::rowsums(w)
   if ( type == "alr" )  y <- log( w[, -1] / w[, 1] )  ## alr transformation
   if ( type == "ilr" ) {  ## isometric log-ratio transformation
     y <- log(w)
@@ -101,6 +105,13 @@ comp.kerncontour <- function(x, type = "alr", n = 50, cont.line = FALSE) {
                                                        "red") ),
                  # Adjust axes to points
                  plot.axes = {
+                   ## mask the area outside the triangle
+                   polygon( c(-0.2, 0, 0.5, -0.2), c(0, 0, sqrt3/2, 1.2),
+                            col = "white", border = NA );
+                   polygon( c(1.2, 1, 0.5, 1.2), c(0, 0, sqrt3/2, 1.2),
+                            col = "white", border = NA );
+                   polygon( c(-0.2, 1.2, 1.2, -0.2), c(sqrt3/2, sqrt3/2, 1.2, 1.2),
+                            col = "white", border = NA );
                    ## Manual axes
                    # Axis 1
                    text(b_x1, b_y1,
