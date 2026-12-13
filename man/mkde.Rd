@@ -58,6 +58,6 @@ R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr} and 
 }
 
 \examples{
-mkde( as.matrix(iris[, 1:4]), thumb = "scott" )
-mkde( as.matrix(iris[, 1:4]), thumb = "silverman" )
+f1 <- mkde( as.matrix(iris[, 1:4]), h = "scott" )
+f2 <- mkde( as.matrix(iris[, 1:4]), h = "silverman" )
 }
