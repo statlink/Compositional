@@ -22,7 +22,7 @@ comp.kerncontour <- function(x, type = "alr", n = 50, cont.line = FALSE) {
     z <- z %*% ha
   }
 
-  hopt <- Compositionalkernel::mkde.tune(z)$hopt  ## h on the standardized scale
+  hopt <- Compositional::mkde.tune(z)$hopt  ## h on the standardized scale
   m <- Rfast::colmeans(z)
   s <- Rfast::colVars(z, std = TRUE)
   tzs <- ( t(z) - m ) / s    ## standardized data (2 x nu), standardized only once
