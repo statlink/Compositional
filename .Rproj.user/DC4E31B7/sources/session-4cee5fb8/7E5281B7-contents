@@ -35,8 +35,8 @@ A vector with the density estimates calculated for every vector.
 }
 
 \references{
-Arsalane Chouaib Guidoum (2015). Kernel Estimator and Bandwidth Selection for Density and its Derivatives.
-The kedd R package.
+Arsalane Chouaib Guidoum (2015). Kernel Estimator and Bandwidth Selection for
+Density and its Derivatives. The kedd R package.
 
 M.P. Wand and M.C. Jones (1995). Kernel smoothing, pages 91-92.
 
@@ -46,7 +46,8 @@ B.W. Silverman (1986). Density estimation for statistics and data analysis, page
 \author{
 Michail Tsagris.
 
-R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr} and Giorgos Athineou <gioathineou@gmail.com>.
+R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr}
+and Giorgos Athineou <gioathineou@gmail.com>.
 }
 
 %\note{
